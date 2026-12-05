@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, Menu } from 'electron';
 import { join } from 'path';
 import { mkdirSync } from 'fs';
 import { electronApp, optimizer } from '@electron-toolkit/utils';
@@ -103,6 +103,13 @@ let updateService: UpdateService | null = null;
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.pearl.wallet');
+
+  // The packaged build has no menu bar of its own: Electron's default menu is
+  // English-only and shows File/Edit/View/Window/Help, which does not match the
+  // wallet UI. In development keep it so DevTools shortcuts still work.
+  if (app.isPackaged) {
+    Menu.setApplicationMenu(null);
+  }
 
   // Show something immediately: unpacking the portable build and booting
   // Electron takes a few seconds on Windows, and a blank desktop looks like a

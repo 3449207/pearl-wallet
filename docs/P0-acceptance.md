@@ -3,16 +3,16 @@
 日期：2026-12-05
 对应规格：`docs/pearl-wallet-spec-v1.md`（P0 范围）
 代码目录：`repo/apps/apps/pearl-desktop-wallet`
-交付物：`release/Pearl-Wallet-3.0.0-windows-x64.zip`（推荐，解压即用）与 `release/Pearl-Wallet-3.0.0-portable-v3.exe`（单文件便携版）
+交付物：`release/Pearl-Wallet-3.0.1-windows-x64.zip`（推荐，解压即用）与 `release/Pearl-Wallet-3.0.1-portable.exe`（单文件便携版）
 
 ## 1. 交付物
 
 | 项目 | 值 |
 |---|---|
-| 免安装 zip（推荐） | `release/Pearl-Wallet-3.0.0-windows-x64.zip`，153,929,448 B，解压后运行 `Pearl Wallet.exe` |
-| 单文件便携版 | `release/Pearl-Wallet-3.0.0-portable-v3.exe` |
-| 大小 | 94,015,807 B |
-| SHA-256 | `BD1AC499275EB36E112004EFA27D9149677722B22F71C8941EB34A3787581AD0` |
+| 免安装 zip（推荐） | `release/Pearl-Wallet-3.0.1-windows-x64.zip`，153,934,029 B，解压后运行 `Pearl Wallet.exe` |
+| 单文件便携版 | `release/Pearl-Wallet-3.0.1-portable.exe` |
+| 大小 | 94,026,459 B |
+| SHA-256 | `3B5D450E3713008FAA82827FD051560C3F9882870D35BA9645774340C69C1911` |
 | 内置守护进程 | `bin/oyster-windows-x64.exe`（来自 pearl 官方 v1.5.8 发布包，sha256 与 release 摘要一致） |
 | 签名 | 未签名（无证书），首次运行会有 SmartScreen 提示 |
 | 平台 | Windows x64；zip 解压即用，便携版为单 exe、不写注册表、不装服务 |
@@ -157,6 +157,17 @@
 
 验证：`tsc --noEmit` exit 0、`electron-vite build` 通过；启动画面截图 `shots/splash.png`（通过 CDP 抓取 splash 的 `data:` 页面，非桌面截屏）；zip 内文件与 `dist-v3/win-unpacked` 一致。
 
+### 2.14 收尾：图标、菜单、版本与一键出包（P1 第七项）
+
+- **应用图标**：新增 `apps/apps/pearl-desktop-wallet/resources/icon.png`（512×512，深色圆角方块 + 白色 P，与侧栏徽标一致）。此前该文件缺失，打包日志一直是 `default Electron icon is used`；现在 `electron-builder.json` 的 `icon` 已能取到，exe 与窗口不再用 Electron 默认图标。
+- **系统菜单**：打包版执行 `Menu.setApplicationMenu(null)`，去掉 Electron 默认的英文 File/Edit/View/Window/Help；开发态保留默认菜单，方便 DevTools 快捷键。
+- **版本**：`package.json` 从 3.0.0 升到 **3.0.1**（收尾版），About 页显示同一版本。
+- **一键出包**：新增 `tools/build-release.ps1`，一条命令完成 `tsc` → `electron-vite build` → `electron-builder --win portable` → 复制 exe 到 `release/` → 用 `tar` 打 zip → 打印大小与 SHA-256。
+- **产物**（3.0.1，均为本次重新构建）：
+  - `release/Pearl-Wallet-3.0.1-portable.exe`：94,026,459 B，SHA-256 `3B5D450E3713008FAA82827FD051560C3F9882870D35BA9645774340C69C1911`
+  - `release/Pearl-Wallet-3.0.1-windows-x64.zip`：153,934,029 B，SHA-256 `98736C57CB01B02FCC18D3E6427E0A5E03FFB809611A16E081D9D13A7F184C7C`
+- **验证**：`tsc --noEmit` exit 0；用 `dist-release/win-unpacked/Pearl Wallet.exe` 启动冒烟，`window.getVersion()` 返回 `3.0.1`、`document.lang=zh-CN`、落在 `#/unlock`，中英文与解锁流程正常。
+
 ## 3. 验证结果（开发态 + 打包态）
 
 | 用例 | 结果 |
@@ -221,11 +232,11 @@
 
 ## 5. 下一步（P1 优先级）
 
-已完成：地址簿（2.1）、选币 + 自定义费率（2.2）、共用钱包提示（2.3）、安全收口（2.4）、设置 + 中英切换（2.5）、交易备注/标签/搜索/CSV（2.6）、确认数（2.7）、交易按地址归类（2.8）、费率单位统一（2.9）、V2 主界面（2.10）、待确认口径（2.11）、挖矿未成熟显示（2.12）、启动画面 + 免安装 zip（2.13）。
+已完成：地址簿（2.1）、选币 + 自定义费率（2.2）、共用钱包提示（2.3）、安全收口（2.4）、设置 + 中英切换（2.5）、交易备注/标签/搜索/CSV（2.6）、确认数（2.7）、交易按地址归类（2.8）、费率单位统一（2.9）、V2 主界面（2.10）、待确认口径（2.11）、挖矿未成熟显示（2.12）、启动画面 + 免安装 zip（2.13）、图标/菜单/版本/一键出包（2.14）。
 
 接下来：
 
-- 打包收尾：补 512×512 图标、代码签名、主菜单本地化。
+- 代码签名（需证书）；签名后 SmartScreen 提示才会消失。
 - 用真实资金做一笔小额自转账，验证收款→余额→发送→确认整条链路（含确认数随区块变化）。
 - RBF/CPFP（依赖上游 Go 接口）、PSBT 离线签名。
 - 测试网头同步问题的单独排查（可对比 v1.6.x 或更换 peer）。

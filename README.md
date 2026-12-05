@@ -16,8 +16,8 @@ Pearl Network 桌面钱包的重构/扩展版，基于官方仓库
 - **地址簿**：联系人的增删改查，发送页药丸选择，向陌生地址发送前二次确认。
 - **发送**：选币（coin control，`lockunspent` + `sendmany`）、自定义费率、费率上下限 clamp、手续费单位统一（Blockbook 的 PRL/kB 与 vB 互转）。
 - **交易**：备注/标签（本地存储）、搜索与标签过滤、“全部 / 按地址”分组、CSV 导出、确认数徽标（0 / N–6 / 已最终确认）、coinbase 未成熟（100 确认）徽标。
-- **界面**：V2 布局（左侧一级导航：总览 / 收款 / 付款 / 交易记录 / 地址管理 / 设置），中英双语，深浅色沿用原设计。
-- **构建**：Windows 便携版（portable）与免安装 zip；macOS/Linux 配置保留但未验证。
+- **界面**：V2 布局（左侧一级导航：总览 / 收款 / 付款 / 交易记录 / 地址管理 / 设置），中英双语，深浅色沿用原设计；自带 512×512 应用图标，打包版去掉了 Electron 默认的英文菜单栏，并加了启动画面。
+- **构建**：Windows 便携版（portable）与免安装 zip；一条命令出包（`tools/build-release.ps1`）；macOS/Linux 配置保留但未验证。
 
 详细设计与验收记录见 [`docs/`](docs/)：
 
@@ -54,9 +54,11 @@ cd apps && pnpm install
 # 3) 开发
 pnpm --filter @pearl/pearl-desktop-wallet dev
 
-# 4) 打包（Windows 便携版）
-pnpm --filter @pearl/pearl-desktop-wallet exec electron-builder --win portable
+# 4) 打包（Windows 便携版 + 免安装 zip）
+powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 ```
+
+产物在仓库外的 `release/` 目录：`Pearl-Wallet-<version>-portable.exe` 与 `Pearl-Wallet-<version>-windows-x64.zip`（后者解压即用，启动约 4.6 s，推荐）。
 
 `electron-builder.json` 中默认使用本地 `electronDist` 与镜像配置，按自己的网络环境调整。
 
@@ -68,7 +70,7 @@ pnpm --filter @pearl/pearl-desktop-wallet exec electron-builder --win portable
 
 ## 已知限制
 
-- Windows 未签名，首次运行会有 SmartScreen 提示；应用图标仍为 Electron 默认图标。
+- Windows 未签名，首次运行会有 SmartScreen 提示（应用图标已补齐，不再是 Electron 默认图标）。
 - 主网真实资金链路（发送/找零/确认）尚未做端到端验收。
 - 便携模式（数据跟随 exe）未实现；数据仍在 `%APPDATA%` 与 `~/.pearl-wallet`。
 - 测试网 SPV 头同步存在停滞问题（上游同样复现）。
