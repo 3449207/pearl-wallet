@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V2 Console</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f4f5f7; color: #111318;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; min-height: 100vh; }
+  .rail { width: 76px; background: #101114; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0; }
+  .rail .logo { width: 34px; height: 34px; border-radius: 10px; background: #fff; color: #111; display: grid; place-items: center; font-weight: 800; margin-bottom: 14px; }
+  .rail .item { width: 44px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #8b8f98; font-size: 17px; }
+  .rail .item.on { background: #26272c; color: #fff; }
+  .main { flex: 1; padding: 26px 34px 34px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .top h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+  .top .meta { display: flex; gap: 10px; align-items: center; color: #6d727a; font-size: 12.5px; }
+  .pill { border: 1px solid #e3e4e8; background: #fff; border-radius: 999px; padding: 5px 11px; }
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  .card { background: #fff; border: 1px solid #e7e8ec; border-radius: 14px; padding: 20px; }
+  .card h2 { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8b8f98; }
+  .bal { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .bal small { font-size: 18px; color: #7a7f87; font-weight: 600; margin-left: 4px; }
+  .delta { margin-top: 6px; font-size: 13px; color: #15803d; }
+  .spark { margin-top: 18px; width: 100%; height: 92px; }
+  .stats { display: flex; gap: 30px; margin-top: 20px; border-top: 1px solid #f0f1f4; padding-top: 16px; }
+  .stats span { display: block; font-size: 11.5px; color: #8b8f98; margin-bottom: 3px; }
+  .stats b { font-size: 16px; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { border: 1px solid #ececf0; border-radius: 12px; padding: 14px; background: #fafafb; }
+  .tile b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+  .tile span { font-size: 11.5px; color: #8b8f98; }
+  .sync { margin-top: 16px; }
+  .sync .line { display: flex; justify-content: space-between; font-size: 12.5px; color: #5f646c; margin-bottom: 8px; }
+  .bar { height: 6px; border-radius: 999px; background: #eeeff2; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 42%; background: #111318; border-radius: 999px; }
+  .table { margin-top: 16px; grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: #8b8f98; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; padding: 0 0 10px; }
+  td { padding: 12px 0; border-top: 1px solid #f0f1f4; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .in { color: #15803d; } .out { color: #b91c1c; }
+  .tag { font-size: 11px; border-radius: 999px; padding: 2px 8px; background: #f1f2f5; color: #5f646c; }
+  .tag.warn { background: #fdf6e7; color: #8a6d3b; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="logo">P</div>
+    <div class="item on">◎</div>
+    <div class="item">⇄</div>
+    <div class="item">▣</div>
+    <div class="item">☰</div>
+    <div class="item">⚙</div>
+  </nav>
+  <div class="main">
+    <div class="top">
+      <h1>资产总览</h1>
+      <div class="meta"><span class="pill">主网</span><span class="pill">已同步 163,492</span><span class="pill">8 peers</span></div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Balance</h2>
+        <div class="bal">12.4820<small>PRL</small></div>
+        <div class="delta">+0.32 (24h) · 可发送 12.4708</div>
+        <svg class="spark" viewBox="0 0 520 92" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#111318" stroke-width="2"
+            points="0,70 40,66 80,68 120,58 160,60 200,48 240,52 280,40 320,44 360,30 400,34 440,24 480,28 520,16"/>
+          <polyline fill="rgba(17,19,24,.06)" stroke="none"
+            points="0,70 40,66 80,68 120,58 160,60 200,48 240,52 280,40 320,44 360,30 400,34 440,24 480,28 520,16 520,92 0,92"/>
+        </svg>
+        <div class="stats">
+          <div><span>本月收款</span><b class="in">+13.2 PRL</b></div>
+          <div><span>本月发送</span><b class="out">-0.95 PRL</b></div>
+          <div><span>待确认</span><b>+2.5 PRL</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Quick actions</h2>
+        <div class="tiles">
+          <div class="tile"><b>发送</b><span>发给地址或联系人</span></div>
+          <div class="tile"><b>收款</b><span>二维码 / 新地址</span></div>
+          <div class="tile"><b>地址簿</b><span>4 位联系人</span></div>
+          <div class="tile"><b>设置</b><span>网络 / 费率 / 语言</span></div>
+        </div>
+        <div class="sync">
+          <h2 style="margin-top:18px">Sync</h2>
+          <div class="line"><span>区块头</span><span>68,413 / 163,492</span></div>
+          <div class="bar"><i></i></div>
+          <div class="line" style="margin-top:10px"><span>RPC 127.0.0.1:8335</span><span>剩余约 2 小时</span></div>
+        </div>
+      </section>
+
+      <section class="card table">
+        <h2>最近交易</h2>
+        <table>
+          <thead><tr><th>对方</th><th>类型</th><th>时间</th><th>状态</th><th style="text-align:right">金额</th></tr></thead>
+          <tbody>
+            <tr><td>阿姨</td><td>收款</td><td>6 小时前</td><td><span class="tag warn">3/6 块</span></td><td class="num in">+2.5 PRL</td></tr>
+            <tr><td>房租</td><td>发送</td><td>昨天 14:03</td><td><span class="tag">已最终确认</span></td><td class="num out">-0.75 PRL</td></tr>
+            <tr><td>老板</td><td>收款</td><td>2 天前</td><td><span class="tag">已最终确认</span></td><td class="num in">+10 PRL</td></tr>
+            <tr><td>小卖部</td><td>发送</td><td>3 天前</td><td><span class="tag">已最终确认</span></td><td class="num out">-0.2 PRL</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

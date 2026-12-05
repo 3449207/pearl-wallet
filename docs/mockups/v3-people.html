@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V3 People</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fbfaf8; color: #17181c;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 32px; border-bottom: 1px solid #ece9e4; background: rgba(255,255,255,.8); }
+  .brand { font-weight: 700; letter-spacing: .2px; }
+  .search { flex: 1; max-width: 520px; position: relative; }
+  .search input { width: 100%; border: 1px solid #e6e2dc; background: #fff; border-radius: 12px; padding: 10px 14px 10px 38px; font-size: 13.5px; color: #3f424a; font-family: inherit; }
+  .search .ico { position: absolute; left: 13px; top: 9px; color: #9a9791; font-size: 15px; }
+  .balance-chip { margin-left: auto; display: flex; align-items: baseline; gap: 6px; background: #fff; border: 1px solid #e6e2dc; border-radius: 12px; padding: 8px 14px; }
+  .balance-chip b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .balance-chip span { font-size: 12px; color: #8b8780; }
+  main { padding: 34px 32px 40px; max-width: 1080px; margin: 0 auto; }
+  h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #9a968f; font-weight: 600; }
+  .people { display: flex; gap: 18px; flex-wrap: wrap; }
+  .person { width: 116px; text-align: center; }
+  .face { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 9px; display: grid; place-items: center; font-size: 22px; font-weight: 650; background: #f0ece6; color: #4a453d; }
+  .face.new { background: #fff; border: 1px dashed #d8d2c9; color: #9a968f; font-size: 24px; }
+  .person b { display: block; font-size: 13.5px; font-weight: 600; }
+  .person span { font-size: 11.5px; color: #9a968f; }
+
+  .payables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
+  .big { border-radius: 18px; padding: 24px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; }
+  .big.light { background: #fff; border: 1px solid #ece8e2; }
+  .big.dark { background: #16171b; color: #fff; }
+  .big h3 { margin: 0; font-size: 17px; font-weight: 650; }
+  .big p { margin: 6px 0 0; font-size: 12.5px; color: #8b8780; }
+  .big.dark p { color: #b7b4ae; }
+  .big .cta { align-self: flex-start; border: 0; border-radius: 999px; padding: 10px 18px; font-size: 13px; font-weight: 600; font-family: inherit; }
+  .big.light .cta { background: #16171b; color: #fff; }
+  .big.dark .cta { background: #fff; color: #16171b; }
+
+  .recent { margin-top: 34px; }
+  .group { background: #fff; border: 1px solid #ece8e2; border-radius: 16px; padding: 6px 18px; margin-bottom: 10px; }
+  .grow { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid #f5f2ee; }
+  .grow:last-child { border-bottom: 0; }
+  .gface { width: 40px; height: 40px; border-radius: 50%; background: #f0ece6; display: grid; place-items: center; font-size: 14px; font-weight: 650; color: #4a453d; }
+  .gname { flex: 1; }
+  .gname b { display: block; font-size: 14px; font-weight: 600; }
+  .gname span { display: block; font-size: 12px; color: #9a968f; margin-top: 2px; }
+  .gamt { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 14px; }
+  .pos { color: #1a7f4b; } .neg { color: #b23b3b; }
+  .note { margin-top: 22px; text-align: center; font-size: 12.5px; color: #a09c95; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Pearl</div>
+    <div class="search"><span class="ico">⌕</span><input placeholder="搜地址、联系人、交易备注" readonly></div>
+    <div class="balance-chip"><b>12.4820</b><span>PRL · 主网</span></div>
+  </header>
+
+  <main>
+    <h2>常联系</h2>
+    <div class="people">
+      <div class="person"><div class="face">阿</div><b>阿姨</b><span>+2.5 PRL</span></div>
+      <div class="person"><div class="face">房</div><b>房租</b><span>-0.75 PRL</span></div>
+      <div class="person"><div class="face">板</div><b>老板</b><span>+10 PRL</span></div>
+      <div class="person"><div class="face">明</div><b>小明</b><span>+0.4 PRL</span></div>
+      <div class="person"><div class="face new">＋</div><b>添加</b><span>地址或联系人</span></div>
+    </div>
+
+    <div class="payables">
+      <div class="big light">
+        <div><h3>发给某人</h3><p>最近收款人一键带入，陌生地址先确认</p></div>
+        <button class="cta">选择联系人 →</button>
+      </div>
+      <div class="big dark">
+        <div><h3>向某人收款</h3><p>生成带金额的请求，或复用上次的地址</p></div>
+        <button class="cta">创建收款请求</button>
+      </div>
+    </div>
+
+    <div class="recent">
+      <h2>按对方汇总</h2>
+      <div class="group">
+        <div class="grow"><div class="gface">阿</div><div class="gname"><b>阿姨</b><span>3 笔 · 最近 6 小时前 · 已确认 3/6</span></div><div class="gamt pos">+3.7 PRL</div></div>
+        <div class="grow"><div class="gface">房</div><div class="gname"><b>房租</b><span>2 笔 · 最近昨天 · 已最终确认</span></div><div class="gamt neg">-0.95 PRL</div></div>
+        <div class="grow"><div class="gface">板</div><div class="gname"><b>老板</b><span>1 笔 · 2 天前 · 已最终确认</span></div><div class="gamt pos">+10 PRL</div></div>
+      </div>
+      <div class="note">地址与联系人共用一套名字，收款页备注即此处显示名</div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

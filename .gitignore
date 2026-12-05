@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+apps/apps/*/out/
+apps/apps/*/dist/
+apps/apps/*/dist-*/
+apps/apps/*/release/
+apps/apps/*/out/**
+apps/packages/*/dist/
+
+# bundled binaries (download via `task build:blockchain` / release assets)
+apps/apps/pearl-desktop-wallet/bin/
+*.exe
+*.zip
+
+# local test data / logs
+smoke*/
+.acl-reports/
+tools/*.log
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# secrets
+.env
+.env.*
+*.pem
+*.p12
+
+# the upstream lockfile lives in apps/pnpm-lock.yaml; this copy exists only for electron-builder
+apps/apps/pearl-desktop-wallet/pnpm-lock.yaml

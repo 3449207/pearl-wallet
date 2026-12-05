@@ -1,0 +1,6 @@
+/* Additional app-specific styles can go here */
+
+/* The AppShell renders a persistent first-level nav; per-page back arrows are redundant. */
+.app-shell [data-back] {
+  display: none;
+}
