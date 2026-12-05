@@ -88,6 +88,8 @@ docs/                     规格、验收记录、设计稿
 
 - 本仓库是**衍生作品**，不是 GitHub Fork：它不包含上游的完整提交历史，只保留了与本应用相关的一个子集（约 400 个文件）。因此 GitHub 页面不会显示 "forked from" 徽标。
 - 上游仓库：[pearl-research-labs/pearl](https://github.com/pearl-research-labs/pearl)
+- 参考版本：上游 `master` @ [`c205b5e`](https://github.com/pearl-research-labs/pearl/commit/c205b5e5737f4ba5a82b37464a9b46d1860519a9)（2026-12-05）；本仓库的 Go 侧代码取自其 2026-12-04 的快照
+- **上游 2026-12-05 合并了桌面端安全加固 PR [#573](https://github.com/pearl-research-labs/pearl/pull/573)**（钱包路径、外部链接、RPC 凭据文件、窗口加固），本仓库尚未全部合入，见“已知限制”
 - 内置守护进程来源：上游 Release [v1.5.8](https://github.com/pearl-research-labs/pearl/releases/tag/v1.5.8) 的 `pearl-windows-amd64-v1.5.8.zip`（`oyster.exe` 原样使用，未改动）。
 - 本仓库的 `wallet/`、`spv/`、`node/`、`version/` 与上游同源，仅做了极少量的构建/兼容性调整；桌面壳 `apps/apps/pearl-desktop-wallet` 是本项目的主要改动。
 - 许可证沿用上游 ISC，版权声明保留在 `LICENSE`。
@@ -103,6 +105,7 @@ docs/                     规格、验收记录、设计稿
 - RBF/CPFP、PSBT 离线签名未实现（上游 Oyster 无 `bumpfee`）。
 - 测试网 SPV 头同步存在停滞（官方二进制同样复现，属上游问题）。
 - "便携模式"（数据跟着 exe 走）尚未实现，方案见 `docs/portable-mode-design.md`。
+- 上游桌面端安全加固 PR [#573](https://github.com/pearl-research-labs/pearl/pull/573)（2026-12-05）尚未全部合并到本仓库。
 
 ### 文档
 
@@ -162,6 +165,8 @@ powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 
 - This is a **derivative work, not a GitHub fork**: it carries a trimmed snapshot (~400 files) instead of the upstream commit history, so GitHub does not show a "forked from" badge.
 - Upstream: [pearl-research-labs/pearl](https://github.com/pearl-research-labs/pearl)
+- Reference revision: upstream `master` @ [`c205b5e`](https://github.com/pearl-research-labs/pearl/commit/c205b5e5737f4ba5a82b37464a9b46d1860519a9) (2026-12-05); the Go-side code here is a 2026-12-04 snapshot
+- Upstream merged a desktop-wallet hardening PR [#573](https://github.com/pearl-research-labs/pearl/pull/573) on 2026-12-05 (wallet paths, external URLs, RPC credentials file, window hardening); it is **not fully merged here yet** — see Known limitations
 - The bundled daemon is the unmodified `oyster.exe` from upstream release [v1.5.8](https://github.com/pearl-research-labs/pearl/releases/tag/v1.5.8).
 - `wallet/`, `spv/`, `node/` and `version/` are the same code as upstream with only minor build/compat adjustments; the desktop shell under `apps/apps/pearl-desktop-wallet` is where most of this project's changes live.
 - Licensed under the upstream ISC license; copyright notices are kept in `LICENSE`.
@@ -172,7 +177,7 @@ powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 
 ### Known limitations
 
-Unsigned Windows build; macOS/Linux packaging untested; real-funds mainnet flow not yet exercised end-to-end; no RBF/CPFP or PSBT offline signing; testnet SPV header sync stalls (also reproducible with the stock upstream binary); portable mode (data next to the exe) is not implemented yet.
+Unsigned Windows build; macOS/Linux packaging untested; real-funds mainnet flow not yet exercised end-to-end; no RBF/CPFP or PSBT offline signing; testnet SPV header sync stalls (also reproducible with the stock upstream binary); portable mode (data next to the exe) is not implemented yet; upstream hardening PR [#573](https://github.com/pearl-research-labs/pearl/pull/573) is not fully merged here.
 
 ### Docs
 
