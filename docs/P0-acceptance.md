@@ -9,10 +9,10 @@
 
 | 项目 | 值 |
 |---|---|
-| 免安装 zip（推荐） | `release/Pearl-Wallet-3.0.2-windows-x64.zip`，153,934,985 B，解压后运行 `Pearl Wallet.exe` |
+| 免安装 zip（推荐） | `release/Pearl-Wallet-3.0.2-windows-x64.zip`，153,936,701 B，解压后运行 `Pearl Wallet.exe` |
 | 单文件便携版 | `release/Pearl-Wallet-3.0.2-portable.exe` |
-| 大小 | 94,027,447 B |
-| SHA-256 | `190575199185472CF5AC96B221612CD6D38865D7EA04E17D0C86B5606E92B789` |
+| 大小 | 94,027,443 B |
+| SHA-256 | `E1F5AF30A90FCB35E0CA8014C9637517843ACB9156EFDEF4C42B86324204BB7B` |
 | 内置守护进程 | `bin/oyster-windows-x64.exe`（来自 pearl 官方 v1.5.8 发布包，sha256 与 release 摘要一致） |
 | 签名 | 未签名（无证书），首次运行会有 SmartScreen 提示 |
 | 平台 | Windows x64；zip 解压即用，便携版为单 exe、不写注册表、不装服务 |
@@ -175,9 +175,10 @@
 - **i18n**：新增 9 个键（`unlock.startupTitle/startupHint/restartWallet/restarting/retry`、`dash.refresh/refreshing/updatedAt/refreshFailed`），en/zh 各 290 键、缺键 0。
 - **版本**：3.0.1 → **3.0.2**。
 - **产物**（3.0.2）：
-  - `release/Pearl-Wallet-3.0.2-portable.exe`：94,027,447 B，SHA-256 `190575199185472CF5AC96B221612CD6D38865D7EA04E17D0C86B5606E92B789`
-  - `release/Pearl-Wallet-3.0.2-windows-x64.zip`：153,934,985 B，SHA-256 `476D919755F65DDF2959837B54611DEF4052F8322359B4C4021617915DC27150`
-- **验证**：`tsc --noEmit` exit 0；打包版以隔离 userData 启动，落在 `#/unlock`、`lang=zh-CN`，并正确显示“正被另一个 Pearl 应用使用（pid 13732）”的占用徽标；启动失败横幅未能在本机复现（需要真实端口冲突，且本应用会优先回收自有进程），以代码路径与构建验证为准。
+  - `release/Pearl-Wallet-3.0.2-portable.exe`：94,027,443 B，SHA-256 `E1F5AF30A90FCB35E0CA8014C9637517843ACB9156EFDEF4C42B86324204BB7B`
+  - `release/Pearl-Wallet-3.0.2-windows-x64.zip`：153,936,701 B，SHA-256 `34C1DB8A9DE4C309E958DC5473526AC867AB06F26D03C46A73C54601939A30AF`
+- **便携版解压目录按版本隔离**（`portable.unpackDirName = "PearlWallet-3.0.2"`）：修复固定目录名导致“新 exe 复用旧版本解压内容”的问题——之前 3.0.2 的 exe 启动后实际跑的是 3.0.1 的 `app.asar`（实测 `getAppInfo().version` 仍为 3.0.1），改为按版本命名后首次解压到新目录，版本校验通过。
+- **验证**：`tsc --noEmit` exit 0；打包版以隔离 userData 启动，`getAppInfo().version = "3.0.2"`、落在 `#/unlock`、`lang=zh-CN`；打开测试网钱包后仪表盘右上角出现“刷新”按钮（`shots/v3-dashboard-refresh2.png`）；启动失败横幅未能在本机复现（需要真实端口冲突，且本应用会优先回收自有进程），以代码路径与构建验证为准。
 
 ## 3. 验证结果（开发态 + 打包态）
 
