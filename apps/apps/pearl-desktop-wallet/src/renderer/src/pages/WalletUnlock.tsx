@@ -25,6 +25,8 @@ export default function WalletUnlock() {
   const [selectedWallet, setSelectedWallet] = useState<string>('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [usage, setUsage] = useState<Record<string, { inUse: boolean; pid?: number }>>({});
+  const [startupFailure, setStartupFailure] = useState<string | null>(null);
+  const [isRestarting, setIsRestarting] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -120,6 +122,19 @@ export default function WalletUnlock() {
 
       const errorMessage = getErrorMessage(err);
 
+      // A daemon that cannot bind / exit early is an environment problem, not a
+      // wrong password: give the user a dedicated banner with a restart action.
+      const isStartupFailure =
+        /Cannot start the wallet daemon|already in use|exited before ready|did not become ready|EADDRINUSE/i.test(
+          errorMessage,
+        );
+
+      if (isStartupFailure) {
+        setStartupFailure(errorMessage);
+        setError(null);
+        return;
+      }
+
       // Check if it's a peer connection error
       if (errorMessage.includes('another Pearl app')) {
         // The wallet is served by the official app (or a second copy). Show the
@@ -151,9 +166,29 @@ export default function WalletUnlock() {
 
     setIsUnlocking(true);
     setError(null);
+    setStartupFailure(null);
     setIsWaitingForService(false);
 
     await attemptUnlock(1);
+  };
+
+  const handleRestartWallet = async () => {
+    setIsRestarting(true);
+    setStartupFailure(null);
+    setError(null);
+    try {
+      await window.appBridge.manager.restartWallet();
+      try {
+        setUsage(await window.appBridge.manager.getWalletsUsage());
+      } catch {
+        // usage is best-effort
+      }
+    } catch (restartError) {
+      console.error('Failed to restart wallet:', restartError);
+      setStartupFailure(getErrorMessage(restartError));
+    } finally {
+      setIsRestarting(false);
+    }
   };
 
   return (
@@ -293,6 +328,32 @@ export default function WalletUnlock() {
                 {t('unlock.note')}
               </p>
             </div>
+
+            {/* Startup failure: the daemon could not bind / exited early */}
+            {startupFailure && (
+              <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
+                <div className="flex gap-3">
+                  <AlertCircle className="h-5 w-5 flex-shrink-0 text-amber-600" />
+                  <div className="min-w-0">
+                    <p className="font-medium text-amber-900">{t('unlock.startupTitle')}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-amber-800">
+                      {t('unlock.startupHint')}
+                    </p>
+                    <p className="mt-2 break-words font-mono text-[11px] text-amber-700">
+                      {startupFailure}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRestartWallet}
+                  disabled={isRestarting}
+                  className="h-9 w-full rounded-lg bg-neutral-900 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+                >
+                  {isRestarting ? t('unlock.restarting') : t('unlock.restartWallet')}
+                </button>
+              </div>
+            )}
 
             {/* Error Message */}
             {error && (

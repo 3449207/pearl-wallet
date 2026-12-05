@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowDownLeft,
@@ -42,6 +42,8 @@ export default function WalletDashboard() {
   const [names, setNames] = useState<Record<string, string>>({});
   const [networkLabel, setNetworkLabel] = useState('');
   const [restarting, setRestarting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
 
   const loadLists = async () => {
     try {
@@ -154,6 +156,32 @@ export default function WalletDashboard() {
     await loadLists();
   };
 
+  // Manual refresh: pull balance, sync state and the recent list again without
+  // making the user restart the app.
+  const refreshAll = async () => {
+    setRefreshing(true);
+    try {
+      await updateSyncProgress();
+      await syncWalletData();
+      await loadLists();
+      setLastUpdated(Date.now());
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  // Refresh when the window regains focus, so a deposit that arrived while the
+  // app was in the background shows up immediately.
+  const refreshRef = useRef<() => Promise<void>>(async () => {});
+  refreshRef.current = refreshAll;
+  useEffect(() => {
+    const onFocus = () => {
+      void refreshRef.current();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
+
   const restart = async () => {
     setRestarting(true);
     try {
@@ -200,6 +228,16 @@ export default function WalletDashboard() {
           <span className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-neutral-700">
             {t('dash.peersCount', {peers: connections ?? 0})}
           </span>
+          <button
+            type="button"
+            onClick={refreshAll}
+            disabled={refreshing}
+            title={lastUpdated ? t('dash.updatedAt', {time: new Date(lastUpdated).toLocaleTimeString()}) : t('dash.refresh')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? t('dash.refreshing') : t('dash.refresh')}
+          </button>
         </div>
       </header>
 
