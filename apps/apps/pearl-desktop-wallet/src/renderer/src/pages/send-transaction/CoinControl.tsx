@@ -5,6 +5,7 @@ import type {WalletUtxo} from '../../../../types/app-bridge';
 type CoinControlProps = {
   utxos: WalletUtxo[];
   selected: Array<{txid: string; vout: number}>;
+  auto?: boolean;
   onToggle: (utxo: WalletUtxo) => void;
   onClear: () => void;
 };
@@ -18,7 +19,7 @@ function keyOf(utxo: {txid: string; vout: number}): string {
  * locks every other spendable output for the duration of the send so the
  * daemon can only choose the checked ones.
  */
-export default function CoinControl({utxos, selected, onToggle, onClear}: CoinControlProps) {
+export default function CoinControl({utxos, selected, auto, onToggle, onClear}: CoinControlProps) {
   const {t} = useI18n();
   const selectedKeys = new Set(selected.map(keyOf));
   const selectedTotal = utxos
@@ -32,7 +33,9 @@ export default function CoinControl({utxos, selected, onToggle, onClear}: CoinCo
         <label className="text-sm text-gray-600">{t('send.coinControl')}</label>
         <span className="text-xs text-neutral-500">
           {selected.length > 0
-            ? t('send.selectedCount', {count: selected.length})
+            ? auto
+              ? t('send.autoSelected', {count: selected.length, amount: formatPearlAmount(selectedTotal)})
+              : t('send.selectedCount', {count: selected.length})
             : t('common.optional')}
         </span>
       </div>

@@ -1,18 +1,18 @@
 # Pearl Wallet 重构版 — P0 验收记录
 
-日期：2026-12-05
+日期：2026-12-06
 对应规格：`docs/pearl-wallet-spec-v1.md`（P0 范围）
 代码目录：`repo/apps/apps/pearl-desktop-wallet`
-交付物：`release/Pearl-Wallet-3.0.1-windows-x64.zip`（推荐，解压即用）与 `release/Pearl-Wallet-3.0.1-portable.exe`（单文件便携版）
+交付物：`release/Pearl-Wallet-3.0.3-windows-x64.zip`（推荐，解压即用）与 `release/Pearl-Wallet-3.0.3-portable.exe`（单文件便携版）
 
 ## 1. 交付物
 
 | 项目 | 值 |
 |---|---|
-| 免安装 zip（推荐） | `release/Pearl-Wallet-3.0.2-windows-x64.zip`，153,936,701 B，解压后运行 `Pearl Wallet.exe` |
-| 单文件便携版 | `release/Pearl-Wallet-3.0.2-portable.exe` |
-| 大小 | 94,027,443 B |
-| SHA-256 | `E1F5AF30A90FCB35E0CA8014C9637517843ACB9156EFDEF4C42B86324204BB7B` |
+| 免安装 zip（推荐） | `release/Pearl-Wallet-3.0.3-windows-x64.zip`，153,935,852 B，解压后运行 `Pearl Wallet.exe` |
+| 单文件便携版 | `release/Pearl-Wallet-3.0.3-portable.exe` |
+| 大小 | 94,024,341 B |
+| SHA-256 | `5E67860DEF4C4457D45C3C25D667D96F9C51476F87B1E80AE5954BD482F6B581` |
 | 内置守护进程 | `bin/oyster-windows-x64.exe`（来自 pearl 官方 v1.5.8 发布包，sha256 与 release 摘要一致） |
 | 签名 | 未签名（无证书），首次运行会有 SmartScreen 提示 |
 | 平台 | Windows x64；zip 解压即用，便携版为单 exe、不写注册表、不装服务 |
@@ -179,6 +179,24 @@
   - `release/Pearl-Wallet-3.0.2-windows-x64.zip`：153,936,701 B，SHA-256 `34C1DB8A9DE4C309E958DC5473526AC867AB06F26D03C46A73C54601939A30AF`
 - **便携版解压目录按版本隔离**（`portable.unpackDirName = "PearlWallet-3.0.2"`）：修复固定目录名导致“新 exe 复用旧版本解压内容”的问题——之前 3.0.2 的 exe 启动后实际跑的是 3.0.1 的 `app.asar`（实测 `getAppInfo().version` 仍为 3.0.1），改为按版本命名后首次解压到新目录，版本校验通过。
 - **验证**：`tsc --noEmit` exit 0；打包版以隔离 userData 启动，`getAppInfo().version = "3.0.2"`、落在 `#/unlock`、`lang=zh-CN`；打开测试网钱包后仪表盘右上角出现“刷新”按钮（`shots/v3-dashboard-refresh2.png`）；启动失败横幅未能在本机复现（需要真实端口冲突，且本应用会优先回收自有进程），以代码路径与构建验证为准。
+
+### 2.16 发送金额与选币联动（3.0.3）
+
+- **背景**：用户反馈“实际想转 4.x，只发出 1.1486”。链上核对：`74b473a4…` 只花了一个 1.15160319 的 UTXO，金额 `1.14860319 = 1.15160319 − 0.003`（300 vB × 1e-5 的预留手续费），即当时点“MAX”填出的值；确认页显示的也是这个数。
+- **自动选币**（`src/renderer/src/lib/coin-selection.ts`）：`selectCoinsForAmount(utxos, amount, feeReserve)` 按金额升序贪心，累计覆盖 `amount + feeReserve`；覆盖不了返回空数组。
+- **发送页联动**（`src/renderer/src/pages/send-transaction/SendTransaction.tsx`）：`selectionMode`（auto/manual）；输入金额变化即自动选币；`MAX` 仍为“可用 − 预留手续费”，并同步自动选币；手动勾选后若输入金额大于选中合计，红字提示 `send.selectionShort`（已选 X / 需要 Y）并禁用发送；金额大于全部可用时提示 `send.insufficient`（扣除手续费后可用 X PRL）；金额框实时显示校验结果，`SendButton` 以实时校验结果禁用。
+- **金额汇总**（`src/renderer/src/pages/send-transaction/SendSummary.tsx`）：预览下方新增“发送金额 / 预计手续费 / 合计”三行。
+- **选币提示**（`src/renderer/src/pages/send-transaction/CoinControl.tsx`）：自动选择时显示“已自动选择 N 个 UTXO · X PRL”。
+- **i18n**：新增 `send.autoSelected`、`send.selectionShort`、`send.summaryAmount/summaryFee/summaryTotal`、`send.invalidAmount/invalidAddress/addressFormat/insufficient`；en/zh 各 299 键、缺键 0。
+- **版本**：3.0.2 → **3.0.3**；`portable.unpackDirName = "PearlWallet-3.0.3"`。
+- **验证**：
+  - 纯逻辑：`node tools/test-coin-selection.mjs` 5 例通过（1 PRL 选 0.05+1.1516；3.5 全选；4 返回空；0 返回空；最小优先）。
+  - UI（开发态，CDP，空钱包）：输入 1 出现“发送金额 / 预计手续费 / 合计”；输入 4 出现中文“可发送余额不足：扣除手续费后可用 0 PRL”且发送按钮 `disabled:true`。
+  - `tsc --noEmit` exit 0；`electron-vite build` 通过；3.0.3 便携版冒烟 `getAppInfo().version = "3.0.3"`、`lang=zh-CN`。
+- **未验证**：有真实 UTXO 时“自动勾选”的视觉表现（测试钱包无币）；建议用测试网小额自转账复核。
+- **产物**（3.0.3）：
+  - `release/Pearl-Wallet-3.0.3-portable.exe`：94,024,341 B，SHA-256 `5E67860DEF4C4457D45C3C25D667D96F9C51476F87B1E80AE5954BD482F6B581`
+  - `release/Pearl-Wallet-3.0.3-windows-x64.zip`：153,935,852 B，SHA-256 `656DDE099A7DE00B6744B87D52B45E24A4EC97D470CC8422F6D43BEE06EF38EA`
 
 ## 3. 验证结果（开发态 + 打包态）
 

@@ -1,4 +1,4 @@
-import {useState, useEffect, useCallback} from 'react';
+import {useState, useEffect, useCallback, useRef} from 'react';
 import {useForm} from '@tanstack/react-form';
 import {useNavigate} from 'react-router-dom';
 import {useWalletStore} from '../../store/walletStore';
@@ -11,11 +11,13 @@ import CoinControl from './CoinControl';
 import ErrorAlert from './ErrorAlert';
 import SuccessBanner from './SuccessBanner';
 import TransactionPreview from './TransactionPreview';
+import SendSummary from './SendSummary';
 import SendButton from './SendButton';
-import {formatTxid, shortenAddress} from '@/lib/crypto';
+import {formatPearlAmount, formatTxid, shortenAddress} from '@/lib/crypto';
 import {readPrefs, writePrefs} from '../../lib/prefs';
 import {useI18n} from '../../i18n';
 import {getErrorMessage} from '@/lib/utils';
+import {selectCoinsForAmount} from '@/lib/coin-selection';
 import {getSendFailure} from '@/lib/send-result';
 import type {AddressBookContact} from '../../../../types/address-book';
 import type {WalletUtxo} from '../../../../types/app-bridge';
@@ -67,6 +69,9 @@ export default function SendTransaction() {
   // Manual coin selection: when non-empty, only these outputs may fund the send.
   const [utxos, setUtxos] = useState<WalletUtxo[]>([]);
   const [selectedUtxos, setSelectedUtxos] = useState<WalletUtxo[]>([]);
+  // "auto" keeps the selection in sync with the amount the user typed; "manual"
+  // means the user picked coins by hand and we must not override that choice.
+  const [selectionMode, setSelectionMode] = useState<'auto' | 'manual'>('auto');
 
   const currentFee =
     feeLevel === 'custom'
@@ -77,8 +82,24 @@ export default function SendTransaction() {
   const ESTIMATED_TX_VBYTES = 300;
   const WALLET_FEE_BUFFER = currentFee * ESTIMATED_TX_VBYTES;
   const selectedTotal = selectedUtxos.reduce((sum, u) => sum + u.amount, 0);
-  const spendableBase = selectedUtxos.length > 0 ? selectedTotal : (availableBalance ?? 0);
+  const spendableBase =
+    selectionMode === 'manual' && selectedUtxos.length > 0 ? selectedTotal : (availableBalance ?? 0);
   const spendableAmount = Math.max(0, spendableBase - WALLET_FEE_BUFFER);
+
+  // Keep a ref of the amount so the auto-selection effect can react to UTXO and
+  // fee changes without subscribing to every keystroke.
+  const amountRef = useRef('');
+
+  // Pick the smallest set of coins that covers the amount plus the fee reserve,
+  // so the daemon never silently funds the send from a smaller selection.
+  function autoSelectCoins(amountText: string): void {
+    const target = Number.parseFloat(amountText);
+    if (!Number.isFinite(target) || target <= 0) {
+      setSelectedUtxos([]);
+      return;
+    }
+    setSelectedUtxos(selectCoinsForAmount(utxos, target, WALLET_FEE_BUFFER));
+  }
 
   const loadContacts = useCallback(async () => {
     try {
@@ -100,6 +121,14 @@ export default function SendTransaction() {
     loadContacts();
     loadUtxos();
   }, [loadContacts, loadUtxos]);
+
+  // Re-run auto-selection when the coin list, fee or mode changes.
+  useEffect(() => {
+    if (selectionMode === 'auto') {
+      autoSelectCoins(amountRef.current);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [utxos, currentFee, selectionMode]);
 
   function isKnownContact(address: string): boolean {
     const normalized = address.trim();
@@ -228,21 +257,28 @@ export default function SendTransaction() {
   // Field validators
   function validateAmount(val: string) {
     if (!val || isNaN(parseFloat(val)) || parseFloat(val) <= 0) {
-      return 'Please enter a valid amount';
+      return t('send.invalidAmount');
     }
-    if (parseFloat(val) > (spendableAmount ?? 0)) {
-      return `Insufficient spendable balance. Available after fees: ${spendableAmount ?? 'Unknown'} PRL`;
+    const requested = parseFloat(val);
+    if (selectionMode === 'manual' && selectedUtxos.length > 0 && requested > spendableAmount) {
+      return t('send.selectionShort', {
+        selected: formatPearlAmount(selectedTotal),
+        needed: formatPearlAmount(requested),
+      });
+    }
+    if (requested > (spendableAmount ?? 0)) {
+      return t('send.insufficient', {available: formatPearlAmount(spendableAmount ?? 0)});
     }
     return undefined;
   }
 
   async function validateAddressField(val: string) {
     if (!val?.trim()) {
-      return 'Please enter a recipient address';
+      return t('send.invalidAddress');
     }
     const {isValid} = await validateAddress(val);
     if (!isValid) {
-      return 'Invalid Pearl address format';
+      return t('send.addressFormat');
     }
     return undefined;
   }
@@ -274,12 +310,17 @@ export default function SendTransaction() {
               >
                 {field => {
                   const rawErrors = field.state.meta?.errors ?? [];
-                  const firstError = (rawErrors.find(Boolean) ?? null) as string | null;
+                  const submittedError = (rawErrors.find(Boolean) ?? null) as string | null;
+                  const liveError = field.state.value ? validateAmount(field.state.value) : null;
+                  const firstError = submittedError ?? liveError;
                   return (
                     <AmountInput
                       amount={field.state.value}
                       onChange={v => {
                         field.handleChange(v);
+                        amountRef.current = v;
+                        setSelectionMode('auto');
+                        autoSelectCoins(v);
                         setIsMaxSelected(false); // User is manually changing amount
                         setError(null); // Clear submission error when form changes
                       }}
@@ -287,7 +328,11 @@ export default function SendTransaction() {
                       currentFee={currentFee}
                       feeBuffer={WALLET_FEE_BUFFER}
                       onMax={() => {
-                        field.handleChange(spendableAmount?.toString());
+                        const max = spendableAmount > 0 ? spendableAmount.toString() : '';
+                        field.handleChange(max);
+                        amountRef.current = max;
+                        setSelectionMode('auto');
+                        autoSelectCoins(max);
                         setIsMaxSelected(true); // Track that MAX was selected
                         setError(null); // Clear submission error when form changes
                       }}
@@ -346,7 +391,9 @@ export default function SendTransaction() {
               <CoinControl
                 utxos={utxos}
                 selected={selectedUtxos.map(u => ({txid: u.txid, vout: u.vout}))}
+                auto={selectionMode === 'auto'}
                 onToggle={utxo => {
+                  setSelectionMode('manual');
                   setSelectedUtxos(prev =>
                     prev.some(u => u.txid === utxo.txid && u.vout === utxo.vout)
                       ? prev.filter(u => !(u.txid === utxo.txid && u.vout === utxo.vout))
@@ -355,7 +402,9 @@ export default function SendTransaction() {
                   setError(null);
                 }}
                 onClear={() => {
+                  setSelectionMode('auto');
                   setSelectedUtxos([]);
+                  autoSelectCoins(amountRef.current);
                   setError(null);
                 }}
               />
@@ -377,10 +426,20 @@ export default function SendTransaction() {
                     {amount && address && !error && (
                       <TransactionPreview amount={amount} address={address} currentFee={currentFee} />
                     )}
+                    {amount && Number(amount) > 0 && (
+                      <SendSummary amount={Number(amount)} fee={WALLET_FEE_BUFFER} />
+                    )}
                     <SendButton
                       onClick={() => form.handleSubmit()}
                       isLoading={isSubmitting}
-                      disabled={isSubmitting || !amount || !address || errorBlocksSend || !isValid}
+                      disabled={
+                        isSubmitting ||
+                        !amount ||
+                        !address ||
+                        errorBlocksSend ||
+                        !isValid ||
+                        !!validateAmount(amount)
+                      }
                     />
                   </>
                 )}
